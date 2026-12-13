@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>sh_dealership</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <!-- =================================================================== -->
+    <!-- 1. VEHICLE SHOWROOM                                                 -->
+    <!-- =================================================================== -->
+    <div id="showroom-app" class="hidden">
+        <!-- Left Sidebar -->
+        <aside class="sr-sidebar">
+            <div class="sr-brand">
+                <div class="sr-brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+                </div>
+                <div>
+                    <div id="sr-dealership-name" class="sr-title">Dealership</div>
+                    <div class="sr-subtitle">Vehicle Showroom</div>
+                </div>
+            </div>
+
+            <div class="sr-search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="sr-search" placeholder="Search vehicles..." />
+            </div>
+
+            <div id="sr-categories" class="sr-categories"></div>
+
+            <div id="sr-vehicle-list" class="sr-vehicle-list"></div>
+        </aside>
+
+        <!-- Center Stage (Transparent for 3D GTA Vehicle) -->
+        <main class="sr-center">
+            <div class="sr-top-bar">
+                <div class="sr-rotate-controls">
+                    <button id="sr-autorotate-btn" class="btn-pill active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                        Auto-Rotate
+                    </button>
+                    <span class="sr-drag-hint">Drag anywhere in center to rotate</span>
+                </div>
+                <button id="sr-close-btn" class="btn-icon-close" title="Close Showroom">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <div id="sr-drag-area" class="sr-drag-area"></div>
+
+            <div class="sr-bottom-bar">
+                <div class="sr-avail-wrap">
+                    <span class="sr-avail-label">Availability</span>
+                    <span id="sr-availability-badge" class="status-badge available">Available</span>
+                </div>
+                <div class="sr-bottom-note">Purchases are finalized by a showroom representative</div>
+                <button id="sr-testdrive-btn" class="btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                    Test Drive
+                </button>
+            </div>
+        </main>
+
+        <!-- Right Specifications Panel -->
+        <aside class="sr-specs-panel">
+            <div class="sr-veh-header">
+                <div id="sr-veh-category" class="sr-veh-cat">Super</div>
+                <h2 id="sr-veh-name" class="sr-veh-name">Select a Vehicle</h2>
+                <div id="sr-veh-price" class="sr-veh-price">$0</div>
+            </div>
+
+            <div class="sr-specs-list">
+                <div class="spec-row">
+                    <div class="spec-top"><span>Top Speed</span><span id="spec-speed-val">0 km/h</span></div>
+                    <div class="spec-bar"><div id="spec-speed-bar" class="spec-fill"></div></div>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-top"><span>Acceleration</span><span id="spec-accel-val">0%</span></div>
+                    <div class="spec-bar"><div id="spec-accel-bar" class="spec-fill"></div></div>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-top"><span>Braking</span><span id="spec-brake-val">0%</span></div>
+                    <div class="spec-bar"><div id="spec-brake-bar" class="spec-fill"></div></div>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-top"><span>Traction / Handling</span><span id="spec-traction-val">0%</span></div>
+                    <div class="spec-bar"><div id="spec-traction-bar" class="spec-fill"></div></div>
+                </div>
+            </div>
+
+            <div class="sr-meta-grid">
+                <div class="meta-box">
+                    <span class="meta-label">Est. Power</span>
+                    <span id="spec-power" class="meta-value">0 HP</span>
+                </div>
+                <div class="meta-box">
+                    <span class="meta-label">Est. Torque</span>
+                    <span id="spec-torque" class="meta-value">0 Nm</span>
+                </div>
+                <div class="meta-box">
+                    <span class="meta-label">Seats</span>
+                    <span id="spec-seats" class="meta-value">2</span>
+                </div>
+                <div class="meta-box">
+                    <span class="meta-label">Stock</span>
+                    <span id="spec-stock" class="meta-value">0</span>
+                </div>
+            </div>
+
+            <div class="sr-color-section">
+                <div class="sr-section-title">Preview Colour</div>
+                <div id="sr-color-swatches" class="color-swatches"></div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 2. DEALER MDT                                                       -->
+    <!-- =================================================================== -->
+    <div id="mdt-app" class="hidden">
+        <div class="mdt-shell">
+            <!-- MDT Sidebar -->
+            <aside class="mdt-sidebar">
+                <div class="mdt-brand">
+                    <div class="mdt-logo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <div>
+                        <div id="mdt-dealer-name" class="mdt-dealer-title">Dealership MDT</div>
+                        <div id="mdt-emp-rank" class="mdt-dealer-sub">Representative</div>
+                    </div>
+                </div>
+
+                <nav class="mdt-nav">
+                    <button class="mdt-nav-item active" data-tab="home">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        Home
+                    </button>
+                    <button class="mdt-nav-item" data-tab="stock">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        Stock
+                    </button>
+                    <button class="mdt-nav-item" data-tab="givecar" id="nav-givecar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2v5Z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>
+                        Give Car
+                    </button>
+                    <button class="mdt-nav-item" data-tab="finance" id="nav-finance">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                        Finance
+                    </button>
+                    <button class="mdt-nav-item" data-tab="sales">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                        Sales History
+                    </button>
+                    <button class="mdt-nav-item" data-tab="deliveries">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                        Deliveries
+                    </button>
+                    <button class="mdt-nav-item" data-tab="profile">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        My Profile
+                    </button>
+                    <div id="mdt-boss-section" class="mdt-nav-divider hidden">Management</div>
+                    <button class="mdt-nav-item hidden" data-tab="employees" id="nav-employees">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Employees
+                    </button>
+                    <button class="mdt-nav-item hidden" data-tab="analytics" id="nav-analytics">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+                        Analytics
+                    </button>
+                </nav>
+
+                <div class="mdt-sidebar-footer">
+                    <button id="mdt-close-btn" class="btn-secondary full-width">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                        Close MDT
+                    </button>
+                </div>
+            </aside>
+
+            <!-- MDT Content -->
+            <main class="mdt-main">
+                <!-- TAB: HOME -->
+                <section id="tab-home" class="mdt-tab active">
+                    <div class="tab-header">
+                        <div>
+                            <h1>Welcome back, <span id="home-emp-name">Employee</span></h1>
+                            <p id="home-dealer-subtitle">Personal performance & recent activity</p>
+                        </div>
+                        <div id="home-active-delivery-pill" class="active-delivery-pill hidden">
+                            Active Transport: <strong id="home-active-uid"></strong> (<span id="home-active-status"></span>)
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-label">Vehicles Sold</span>
+                            <span id="home-stat-sales" class="kpi-value">0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Revenue Generated</span>
+                            <span id="home-stat-revenue" class="kpi-value accent">$0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Stock Delivered</span>
+                            <span id="home-stat-stock" class="kpi-value">0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Successful Deliveries</span>
+                            <span id="home-stat-deliveries" class="kpi-value">0</span>
+                        </div>
+                    </div>
+
+                    <div class="split-grid">
+                        <div class="panel-card">
+                            <div class="panel-header"><h3>My Recent Sales</h3></div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th>Vehicle</th><th>Customer</th><th>Plate</th><th>Price</th><th>Date</th></tr></thead>
+                                    <tbody id="home-recent-sales"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-header"><h3>My Recent Activity</h3></div>
+                            <div id="home-recent-activities" class="activity-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: STOCK -->
+                <section id="tab-stock" class="mdt-tab">
+                    <div class="tab-header">
+                        <div>
+                            <h1>Dealership Stock & Ordering</h1>
+                            <p>Select up to 4 vehicles to physically transport from the stock yard</p>
+                        </div>
+                        <div class="search-input-wrap">
+                            <input type="text" id="stock-search" placeholder="Search stock..." />
+                        </div>
+                    </div>
+
+                    <div class="stock-layout">
+                        <div id="stock-grid" class="stock-grid"></div>
+                        <aside class="stock-cart-panel">
+                            <div class="panel-header">
+                                <h3>Delivery Manifest</h3>
+                                <span id="cart-count-badge" class="count-badge">0 / 4</span>
+                            </div>
+                            <div id="stock-cart-list" class="cart-list">
+                                <div class="empty-state">No vehicles selected</div>
+                            </div>
+                            <div class="cart-footer">
+                                <div class="cart-total-row">
+                                    <span>Total Units</span>
+                                    <strong id="cart-total-units">0</strong>
+                                </div>
+                                <button id="confirm-delivery-btn" class="btn-primary full-width" disabled>
+                                    Confirm Delivery & Spawn Truck
+                                </button>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- TAB: GIVE CAR -->
+                <section id="tab-givecar" class="mdt-tab">
+                    <div class="tab-header">
+                        <div>
+                            <h1>Sell Vehicle (Give Car)</h1>
+                            <p>Select a nearby customer, an in-stock vehicle, and send a purchase invoice</p>
+                        </div>
+                        <button id="refresh-nearby-btn" class="btn-secondary">Refresh Nearby Players</button>
+                    </div>
+
+                    <div class="givecar-grid">
+                        <div class="panel-card">
+                            <div class="panel-header"><h3>1. Customer & Configuration</h3></div>
+                            <div class="form-group">
+                                <label>Nearby Customer</label>
+                                <select id="sale-customer-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Available In-Stock Vehicle</label>
+                                <select id="sale-vehicle-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Paint Colour</label>
+                                <div id="sale-color-swatches" class="color-swatches"></div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-header"><h3>2. Sale Summary</h3></div>
+                            <div class="summary-list">
+                                <div class="summary-row"><span>Selected Vehicle</span><strong id="sum-veh-name">-</strong></div>
+                                <div class="summary-row"><span>Category</span><strong id="sum-veh-cat">-</strong></div>
+                                <div class="summary-row"><span>Available Stock</span><strong id="sum-veh-stock">0</strong></div>
+                                <div class="summary-row"><span>Selected Colour</span><strong id="sum-veh-color">-</strong></div>
+                                <div class="summary-row total"><span>Official Price</span><strong id="sum-veh-price">$0</strong></div>
+                            </div>
+                            <button id="send-invoice-btn" class="btn-primary full-width">Send Purchase Invoice</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: FINANCE -->
+                <section id="tab-finance" class="mdt-tab">
+                    <div class="tab-header">
+                        <div>
+                            <h1>Dealership Finance</h1>
+                            <p>Shared dealership business account & financial audit trail</p>
+                        </div>
+                        <div id="finance-owner-actions" class="header-actions hidden">
+                            <button id="open-deposit-btn" class="btn-primary">Deposit Funds</button>
+                            <button id="open-withdraw-btn" class="btn-secondary">Withdraw Funds</button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-label">Business Balance</span>
+                            <span id="fin-balance" class="kpi-value accent">$0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Total Sales Revenue</span>
+                            <span id="fin-revenue" class="kpi-value">$0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Total Deposits</span>
+                            <span id="fin-deposits" class="kpi-value">$0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Total Withdrawals</span>
+                            <span id="fin-withdrawals" class="kpi-value">$0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Stock Expenditure</span>
+                            <span id="fin-stock-spent" class="kpi-value">$0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Commissions Paid</span>
+                            <span id="fin-commissions" class="kpi-value">$0</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-header"><h3>Financial Transaction History</h3></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>TX ID</th><th>Type</th><th>Employee</th><th>Amount</th><th>Prev Balance</th><th>New Balance</th><th>Reason</th><th>Date</th></tr></thead>
+                                <tbody id="fin-tx-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: SALES HISTORY -->
+                <section id="tab-sales" class="mdt-tab">
+                    <div class="tab-header">
+                        <div>
+                            <h1>Sales History</h1>
+                            <p>Completed dealership vehicle sales</p>
+                        </div>
+                    </div>
+                    <div class="panel-card">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Sale ID</th><th>Vehicle</th><th>Colour</th><th>Plate</th><th>Customer</th><th>Salesman</th><th>Method</th><th>Price</th><th>Date</th></tr></thead>
+                                <tbody id="sales-history-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: DELIVERIES -->
+                <section id="tab-deliveries" class="mdt-tab">
+                    <div class="tab-header">
+                        <div>
+                            <h1>Stock Deliveries</h1>
+                            <p>Physical transporter delivery logs and statuses</p>
+                        </div>
+                    </div>
+                    <div class="panel-card">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Delivery ID</th><th>Driver</th><th>Vehicles</th><th>Units</th><th>Status</th><th>Created</th><th>Completed</th></tr></thead>
+                                <tbody id="deliveries-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: MY PROFILE -->
+                <section id="tab-profile" class="mdt-tab">
+                    <div class="tab-header">
+                        <div>
+                            <h1>My Employee Profile</h1>
+                            <p>Persistent character statistics & commission summary</p>
+                        </div>
+                    </div>
+                    <div class="panel-card profile-card">
+                        <div class="profile-grid">
+                            <div class="summary-row"><span>Character Name</span><strong id="prof-name">-</strong></div>
+                            <div class="summary-row"><span>Persistent Identifier</span><strong id="prof-id">-</strong></div>
+                            <div class="summary-row"><span>Dealership</span><strong id="prof-dealer">-</strong></div>
+                            <div class="summary-row"><span>Rank / Grade</span><strong id="prof-rank">-</strong></div>
+                            <div class="summary-row"><span>Total Vehicles Sold</span><strong id="prof-sales">0</strong></div>
+                            <div class="summary-row"><span>Total Revenue Generated</span><strong id="prof-rev">$0</strong></div>
+                            <div class="summary-row"><span>Total Commission Earned</span><strong id="prof-comm">$0</strong></div>
+                            <div class="summary-row"><span>Total Deliveries Completed</span><strong id="prof-del">0</strong></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: EMPLOYEES (BOSS ONLY) -->
+                <section id="tab-employees" class="mdt-tab">
+                    <div class="tab-header">
+                        <div>
+                            <h1>Employee Management</h1>
+                            <p>Performance metrics for all dealership staff</p>
+                        </div>
+                        <div class="search-input-wrap">
+                            <input type="text" id="emp-search" placeholder="Search employees..." />
+                        </div>
+                    </div>
+                    <div class="panel-card">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Name</th><th>Identifier</th><th>Grade</th><th>Sales</th><th>Revenue</th><th>Deliveries</th><th>Units</th><th>Last Activity</th></tr></thead>
+                                <tbody id="employees-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: ANALYTICS (BOSS ONLY) -->
+                <section id="tab-analytics" class="mdt-tab">
+                    <div class="tab-header">
+                        <div>
+                            <h1>Dealership Analytics</h1>
+                            <p>Real-time revenue, top-selling models & employee leaderboard</p>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card"><span class="kpi-label">Today's Revenue</span><span id="ana-daily-rev" class="kpi-value accent">$0</span></div>
+                        <div class="kpi-card"><span class="kpi-label">7-Day Revenue</span><span id="ana-weekly-rev" class="kpi-value">$0</span></div>
+                        <div class="kpi-card"><span class="kpi-label">30-Day Revenue</span><span id="ana-monthly-rev" class="kpi-value">$0</span></div>
+                        <div class="kpi-card"><span class="kpi-label">Completed Deliveries</span><span id="ana-del-comp" class="kpi-value">0</span></div>
+                    </div>
+
+                    <div class="panel-card chart-card">
+                        <div class="panel-header"><h3>7-Day Sales Revenue</h3></div>
+                        <canvas id="analytics-chart" width="800" height="220"></canvas>
+                    </div>
+
+                    <div class="split-grid">
+                        <div class="panel-card">
+                            <div class="panel-header"><h3>Most Sold Vehicles</h3></div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th>Model</th><th>Units Sold</th><th>Revenue</th></tr></thead>
+                                    <tbody id="ana-top-vehicles"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-header"><h3>Employee Leaderboard</h3></div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th>Employee</th><th>Sales</th><th>Revenue</th><th>Deliveries</th></tr></thead>
+                                    <tbody id="ana-leaderboard"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Finance Action Modal -->
+        <div id="finance-modal" class="modal-backdrop hidden">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h3 id="fin-modal-title">Deposit Funds</h3>
+                    <button id="fin-modal-close" class="btn-icon-close">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" id="fin-modal-amount" min="1" placeholder="Enter amount..." />
+                    </div>
+                    <div class="form-group">
+                        <label>Personal Account</label>
+                        <select id="fin-modal-account">
+                            <option value="bank">Bank Account</option>
+                            <option value="cash">Cash</option>
+                        </select>
+                    </div>
+                    <div id="fin-reason-group" class="form-group hidden">
+                        <label>Withdrawal Reason (Required)</label>
+                        <input type="text" id="fin-modal-reason" placeholder="e.g. Employee bonus payout" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="fin-modal-cancel" class="btn-secondary">Cancel</button>
+                    <button id="fin-modal-submit" class="btn-primary">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 3. CUSTOMER PURCHASE INVOICE                                        -->
+    <!-- =================================================================== -->
+    <div id="invoice-app" class="hidden">
+        <div class="invoice-card">
+            <div class="invoice-header">
+                <div class="invoice-badge">OFFICIAL VEHICLE CONTRACT</div>
+                <h1>CAR PURCHASE</h1>
+                <p id="inv-dealership">Premium Deluxe Motorsport</p>
+            </div>
+
+            <div class="invoice-details">
+                <div class="inv-row">
+                    <span>CAR NAME</span>
+                    <strong id="inv-car-name">-</strong>
+                </div>
+                <div class="inv-row">
+                    <span>CAR COLOUR</span>
+                    <strong id="inv-car-color">-</strong>
+                </div>
+                <div class="inv-row">
+                    <span>SALESMAN NAME</span>
+                    <strong id="inv-salesman">-</strong>
+                </div>
+                <div class="inv-row">
+                    <span>DEALERSHIP</span>
+                    <strong id="inv-dealer-row">-</strong>
+                </div>
+                <div class="inv-row price-row">
+                    <span>CAR PRICE</span>
+                    <strong id="inv-price">$0</strong>
+                </div>
+            </div>
+
+            <div class="invoice-payment">
+                <div class="inv-section-label">PAYMENT METHOD</div>
+                <div class="payment-options">
+                    <button class="pay-opt active" data-method="bank">BANK</button>
+                    <button class="pay-opt" data-method="cash">CASH</button>
+                </div>
+            </div>
+
+            <div id="inv-signature-box" class="invoice-signature">
+                <div class="inv-section-label">CUSTOMER SIGNATURE</div>
+                <div id="inv-signature-prompt" class="signature-prompt">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    <span>Click here to sign</span>
+                </div>
+                <div id="inv-signature-text" class="signature-font hidden"></div>
+                <div id="inv-sig-line" class="sig-line"></div>
+            </div>
+
+            <div class="invoice-actions">
+                <button id="inv-decline-btn" class="btn-danger">DECLINE</button>
+                <button id="inv-accept-btn" class="btn-primary" disabled>ACCEPT &amp; PAY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 4. DELIVERY UNLOAD CONFIRMATION MODAL                               -->
+    <!-- =================================================================== -->
+    <div id="delivery-confirm-app" class="hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Confirm Stock Delivery</h3>
+            </div>
+            <div class="modal-body">
+                <p class="modal-sub">Delivery ID: <strong id="del-conf-uid">-</strong> &bull; <span id="del-conf-dealer">-</span></p>
+                <div id="del-conf-list" class="cart-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="del-conf-cancel" class="btn-secondary">Cancel</button>
+                <button id="del-conf-submit" class="btn-primary">Unload &amp; Register Stock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 5. TEST DRIVE HUD & CINEMATIC OVERLAY                               -->
+    <!-- =================================================================== -->
+    <div id="testdrive-hud" class="hidden">
+        <div class="td-pill">
+            <div class="td-dot"></div>
+            <div>
+                <div id="td-veh-name" class="td-title">Test Drive</div>
+                <div class="td-sub">Press <strong>BACKSPACE</strong> or exit vehicle to end</div>
+            </div>
+            <div id="td-timer" class="td-timer">60s</div>
+        </div>
+    </div>
+
+    <div id="cinematic-overlay" class="hidden">
+        <div class="cin-banner">
+            <div>
+                <div class="cin-sub">CONGRATULATIONS ON YOUR NEW</div>
+                <div id="cin-veh-name" class="cin-title">Vehicle</div>
+                <div id="cin-plate" class="cin-plate">ABC 1234</div>
+            </div>
+            <button id="cin-skip-btn" class="btn-pill">Press SPACE to Skip</button>
+        </div>
+    </div>
+
+    <div id="loading-overlay" class="hidden">
+        <div class="load-pill">
+            <div class="load-spinner"></div>
+            <div>
+                <div class="load-sub">LOADING ONTO CARRIER TRAILER</div>
+                <div id="load-veh-name" class="load-title">Vehicle</div>
+            </div>
+            <div id="load-progress" class="load-count">1 / 4</div>
+        </div>
+    </div>
+
+    <!-- GTA VI Style Hold-E Radial Interaction -->
+    <div id="hold-interact-ui" class="hidden">
+        <div class="hold-box">
+            <div class="hold-ring-wrap">
+                <svg class="hold-svg" viewBox="0 0 44 44">
+                    <circle class="hold-bg" cx="22" cy="22" r="18" />
+                    <circle id="hold-progress-ring" class="hold-fg" cx="22" cy="22" r="18" />
+                </svg>
+                <span class="hold-key">E</span>
+            </div>
+            <div class="hold-text">
+                <div class="hold-sub">HOLD TO INTERACT</div>
+                <div id="hold-label" class="hold-label">Load Vehicle</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
